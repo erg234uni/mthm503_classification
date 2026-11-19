@@ -49,7 +49,14 @@ def prepare_features(df, target_var):
        using pd.get_dummies().
     5. Return X and y.
     """
-    raise NotImplementedExercise
+
+    y = df[target_var]
+    X_PRE = df.drop(columns=[target_var])
+    X = pd.get_dummies(X_PRE)
+
+    return X, y
+    
+    #raise NotImplementedExercise
 
 
 @fallback_to(stub_perform_split)
@@ -61,7 +68,9 @@ def perform_split(X, y):
     3. Use a random_state of 1999 for reproducibility.
     4. Return X_train, X_test, y_train and y_test.
     """
-    raise NotImplementedExercise
+    #raise NotImplementedExercise
+
+    #df.split
 
 
 @fallback_to(stub_get_classifier)
