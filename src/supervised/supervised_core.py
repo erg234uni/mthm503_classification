@@ -69,8 +69,13 @@ def perform_split(X, y):
     4. Return X_train, X_test, y_train and y_test.
     """
     #raise NotImplementedExercise
+    #scikit_learn train_test_split
 
-    #df.split
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.3, random_state=1999)
+
+    return X_train, X_test, y_train, y_test
+    
 
 
 @fallback_to(stub_get_classifier)
@@ -91,8 +96,10 @@ def get_classifier(model_type):
     ValueError
         If model_type is not a recognised model name.
     """
-    return NotImplementedExercise
-
+    #return NotImplementedExercise
+    model = MODELS[str(model_type)]
+    return model
+    
 
 @fallback_to(stub_train_model)
 def train_model(X, y, model_obj):
@@ -102,8 +109,10 @@ def train_model(X, y, model_obj):
     2. Fit the 'model_obj' using this data.
     3. Return the now-fitted model object.
     """
-    return NotImplementedExercise
+    #return NotImplementedExercise
 
+    model_obj = x[str(y)]
+    
 
 @fallback_to(stub_generate_predictions)
 def generate_predictions(X, model):
