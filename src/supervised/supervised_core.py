@@ -97,8 +97,11 @@ def get_classifier(model_type):
         If model_type is not a recognised model name.
     """
     #return NotImplementedExercise
-    model = MODELS[str(model_type)]
-    return model
+    if model_type in MODELS:
+        model = MODELS[str(model_type)]
+        return model
+    else:
+        return ValueError
     
 
 @fallback_to(stub_train_model)
@@ -111,7 +114,8 @@ def train_model(X, y, model_obj):
     """
     #return NotImplementedExercise
 
-    model_obj = x[str(y)]
+    fitted_model = model_obj.fit(X, y)
+    return fitted_model
     
 
 @fallback_to(stub_generate_predictions)
@@ -129,8 +133,14 @@ def generate_predictions(X, model):
 
     Returns:
     tuple: (y_pred, y_prob)
-    """
-    raise NotImplementedExercise
+    """   
+    #raise NotImplementedExercise
+
+    y_pred = model.predict(X)
+    y_prob = model.predict_proba(X)
+
+    return y_pred, y_prob
+    
 
 
 @fallback_to(stub_get_metrics_df)
@@ -151,7 +161,16 @@ def get_metrics_df(y_test, y_pred):
     Returns:
     pd.DataFrame: A formatted metrics report.
     """
-    raise NotImplementedExercise
+    #raise NotImplementedExercise
+    print("yoodle")
+
+    class_report = classification_report(
+        y_test, y_pred, output_dict=True)
+    df = pd.DataFrame.from_dict(class_report)
+    df_T = df.transpose()
+
+    return df_T
+
 
 
 @fallback_to(stub_encode_labels)
@@ -172,7 +191,9 @@ def encode_labels(y):
     """
     raise NotImplementedExercise
 
+    #x = LabelEncoder.fit(y)
 
+    #return x
 
 
 @fallback_to(stub_compute_roc_data)
