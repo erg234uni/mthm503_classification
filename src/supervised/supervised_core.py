@@ -101,8 +101,8 @@ def get_classifier(model_type):
         model = MODELS[str(model_type)]
         return model
     else:
-        return ValueError
-    
+        raise ValueError(f"Unknown model_type: {model_type}")
+
 
 @fallback_to(stub_train_model)
 def train_model(X, y, model_obj):
@@ -189,11 +189,12 @@ def encode_labels(y):
     np.ndarray: Encoded labels represented as integers (e.g. 0 and 1
     for a binary classification problem).
     """
-    raise NotImplementedExercise
+    #raise NotImplementedExercise
+    
+    le = LabelEncoder()
 
-    #x = LabelEncoder.fit(y)
-
-    #return x
+    x = le.fit_transform(y)
+    return x
 
 
 @fallback_to(stub_compute_roc_data)
@@ -215,7 +216,19 @@ def compute_roc_data(y_test, y_prob):
     Returns:
     pd.DataFrame: DataFrame containing fpr, tpr, and the scalar auc score.
     """
-    raise NotImplementedExercise
+    #raise NotImplementedExercise
+
+    #y_prob1 = y_prob[:, 1]
+   # y_prob1 = np.asarray(y_prob)
+    print(y_prob)
+    #print(y_prob[:, 1])
+1
+   # fpr, tpr, _ = roc_curve(y_test, y_prob1[:, 1])
+   # auc1 = auc(fpr, tpr)
+   # df = [fpr, tpr, auc1]
+
+    return 1
+    #return df
 
 
 def plot_roc(classifier_data):
