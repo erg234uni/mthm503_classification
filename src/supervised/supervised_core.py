@@ -13,7 +13,7 @@ from src.supervised.stubs import (
     stub_get_metrics_df, stub_generate_predictions, stub_compute_roc_data,
     stub_perform_split, stub_get_classifier, stub_train_model,
     stub_prepare_features, stub_encode_labels)
-from src.utils import NotImplementedExercise, fallback_to
+from src.utils import fallback_to
 
 
 """
@@ -216,17 +216,14 @@ def compute_roc_data(y_test, y_prob):
     Returns:
     pd.DataFrame: DataFrame containing fpr, tpr, and the scalar auc score.
     """
-    raise NotImplementedExercise
+    # raise NotImplementedExercise
 
-    # y_prob1 = y_prob[:, 1]
-    # y_prob1 = np.asarray(y_prob)
-    # print(y_prob[:, 1])
+    fpr, tpr, _ = roc_curve(y_test, y_prob)
+    auc1 = auc(fpr, tpr)
 
-    # fpr, tpr, _ = roc_curve(y_test, y_prob1[:, 1])
-    # auc1 = auc(fpr, tpr)
-    # df = [fpr, tpr, auc1]
+    df = pd.DataFrame({'fpr': fpr, 'tpr': tpr, 'auc': auc1})
 
-    # return df
+    return df
 
 
 def plot_roc(classifier_data):

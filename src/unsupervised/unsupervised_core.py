@@ -8,7 +8,7 @@ from sklearn.decomposition import PCA
 from src.unsupervised.stubs import (
     stub_scale_data, stub_run_kmeans, stub_compute_linkage,
     stub_get_cluster_labels, stub_project_pca, stub_get_summary_stats)
-from src.utils import NotImplementedExercise, fallback_to
+from src.utils import fallback_to
 
 
 @fallback_to(stub_scale_data)
