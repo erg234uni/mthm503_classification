@@ -10,10 +10,21 @@ if (str(PROJECT_ROOT) not in sys.path):
 # Now we can import any project-specific utilities if needed
 from src.utils import load_duck_data  # noqa: E402
 
-COLUMNS_TO_KEEP = ['geography_code', 'lsoa_name', 'n_unhealthy', 'n_healthy',
+COLUMNS_TO_KEEP_old = ['geography_code', 'lsoa_name', 'n_unhealthy', 'n_healthy',
                    'n_disabled', 'n_no_cars', 'n_unskilled', 'n_unestablished',
                    'n_long_term_sick']
 
+COLUMNS_TO_KEEP = [
+    'geography_code',
+    'lsoa_name',
+    'p_unhealthy',
+    'p_healthy',
+    'p_disabled',
+    'p_no_cars',
+    'p_unskilled',
+    'p_unestablished',
+    'p_long_term_sick'
+]
 
 @click.command()
 @click.option("--sql-file", type=click.Path(exists=True))

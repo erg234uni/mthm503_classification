@@ -31,7 +31,7 @@ stages:
       python scripts/unsupervised/03_cluster.py
       --input-csv artefacts/unsupervised/${mode}/data.csv
       --out-dir artefacts/unsupervised/${mode}
-      --height 10
+      --height 30
       --k 4
     deps:
       - artefacts/unsupervised/${mode}/data.csv

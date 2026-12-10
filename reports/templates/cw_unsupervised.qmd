@@ -64,10 +64,6 @@ The analysis combines information from five Census 2021 Topic Summary datasets p
 - TS062 [National Statistics Socio-economic Classification (NS-SEC)](https://www.ons.gov.uk/datasets/TS062)
 - TS066 [Economic activity status (usual residents aged 16+)](https://www.ons.gov.uk/datasets/TS066)
 
-
-
-
-
 The analysis focuses on LSOAs located within:
 
 - Kingston upon Hull

@@ -61,7 +61,7 @@ def compute_linkage(scaled_data, method='ward'):
     """
     # raise NotImplementedExercise
 
-    Z = linkage(scaled_data)
+    Z = linkage(scaled_data, method=method)
 
     return Z
 

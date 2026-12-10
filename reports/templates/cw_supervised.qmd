@@ -52,6 +52,10 @@ You may wish to write a short paragraph similar to:
 
 Do not describe implementation details, code, software, or the modelling pipeline in this section.
 
+Two classifier models are fitted, a logistic regression model and a partitioning tree model.
+
+The purpose is to investigate whether collision, driver and road characteristics can distinguish between injured and uninjured groups.
+
 ## The data
 
 Describe the dataset used in your analysis.
@@ -90,6 +94,17 @@ The default variable selection is controlled by the `COLUMNS_TO_KEEP` list in:
 
 You are encouraged to experiment with alternative predictor variables if you believe they may improve model performance or provide additional insight. If you modify the variable selection, make regular commits to GitHub so that your work is version controlled and changes can be tracked.
 
+Here are the variables that were not chosen:
+
+ - 'casualty_severity'
+ - 'age_of_driver'
+ - 'engine_capacity_cc'
+ - 'number_of_vehicles'
+ - 'light_conditions'
+ - 'weather_conditions'
+ - 'day_of_year'
+
+
 ## Data preparation
 
 Briefly describe any data preparation performed prior to modelling. This may include:
@@ -100,6 +115,23 @@ Briefly describe any data preparation performed prior to modelling. This may inc
 - creating derived variables where appropriate
 
 You may also include summary statistics or tables that help describe the data.
+
+In the function 01_load_data_cw.py, data is being loaded from the duckdb database, cleaned and written into a csv. The data is cleaned in the following steps:
+
+    - 1) Data is filtered to only look at columns we are interested in for our model. These columns are defined at the top of the program in 'COLUMNS_TO_KEEP'. Filtering can improve data pipeline efficiency, as filtering out unnecessary columns can reduce the size of databases being used in analysis.
+
+    - 2) df_clean = (df.dropna().loc[~(df == -1).any(axis=1)].reset_index(drop=True))
+    
+    This piece of code removes missing values and negative numbers from a Dataframe, then resets the row numbering so it starts at 0.
+
+    - 3) output_csv.parent.mkdir(parents=True, exist_ok=True)
+
+        df_clean.to_csv(output_csv, index=False)
+
+        These lines create a folder to output to within the directory and converts the cleaned dataframe named 'df_clean' to csv format within said directory.
+
+
+
 
 ## Class balance (important)
 
@@ -120,6 +152,18 @@ In particular, discuss:
 - why threshold-independent measures such as ROC curves and AUC are useful
 
 You do not need to correct class imbalance unless you choose to, but you should acknowledge its presence and discuss its implications.
+
+The dataset is slighly imbalanced, the Injured group makes up 4,158 records (62.13%) of the dataset, and the Uninjured group makes up 2,534 (37.87%). This means the Injured group is the majority class and the Uninjured group is the minority class.
+
+This means that a classifier that always predicts the driver was injured would get an accuracy of 62.13T across the full dataset, even if it had no ability to distinguish injured and uninjured drivers.
+
+Overall accuracy can be misleading because it does not distinguish between how well each class is predicted, it could have high accuracy from predicting most injured drivers but perform poorly at identifying uninjured drivers.
+
+A classifier that always predicts the majority class will match the most frequent label, so if you have imbalanced data it will appear successful simply because there's more of that type of data. But minority classes can often be the goal of prediction.
+
+ROC curves evaluate the trade-off between the true positive rate and false positive rate across different classification thresholds.
+
+AUC, area under curve, summarises ROC. AUC = 0.5 indicates no discriminatory ability, AUC = 1.0 means it has a perfect discriminatory ability.
 
 ## Exploratory analysis
 
@@ -200,6 +244,11 @@ if(check_exists(report)):
 
 
 ![ROC Curve Comparison](../../artefacts/supervised/cw/tree_roc.jpg)
+
+The AUC for Logistic regression if 0.63, and the AUC for the Partitioning tree is 0.61. AUC for an unskilled classifier would be 0.5. 
+
+From this, while we can say that both models are an improvement over random guessing, neither demonstrates a strong discriminatory ability.
+
 
 
 ## Discuss:
