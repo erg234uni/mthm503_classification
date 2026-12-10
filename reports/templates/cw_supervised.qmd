@@ -182,30 +182,20 @@ You may consider:
 
 This coursework uses a mixture of categorical and numerical variables, so scatterplots may not always be the most informative choice.
 
-Answer (TODO: Keep only essential plots): 
-Plot 1:
+Answer: 
+Distribution of Classes:
 ```{python}
 #| echo: false
-#| label: load-eda-data
-
+#| label: fig-class-distribution
+#| fig-cap: "Distribution of driver injury outcomes"
 import pandas as pd
 import matplotlib.pyplot as plt
 
 df = pd.read_csv("../../artefacts/supervised/cw/data.csv")
 
-df["injured_numeric"] = (
-    df["driver_injured"].astype(str).str.lower()
-    .map({"true": 1, "false": 0, "1": 1, "0": 0})
-)
+df["injured_numeric"] = df["driver_injured"].astype(int)
 
-assert df["injured_numeric"].notna().all(), "Unexpected outcome values"
-```
-
-Plot2:
-```{python}
-#| echo: false
-#| label: fig-class-distribution
-#| fig-cap: "Distribution of driver injury outcomes"
+baseline = df["injured_numeric"].mean() * 100
 
 counts = df["injured_numeric"].value_counts().sort_index()
 
@@ -216,23 +206,16 @@ plt.title("Distribution of outcome classes")
 plt.tight_layout()
 plt.show()
 ```
+This shows that the dataset is imbalanced, 62.13% injured drivers and 37.87 uninjured.
 
-Plot 3
-```{python}
-#| echo: false
-#| label: tbl-numerical-summary
-#| tbl-cap: "Summary statistics by driver injury outcome"
+The classifier may favour predicting injured drivers and achieve reasonably accuracy, but actually not having a good ability. This shows how it is useful to consider multiple metrics alongside accuracy.
 
-df.groupby("driver_injured")[
-    ["speed_limit", "hour_of_day"]
-].agg(["mean", "median", "std"]).round(2)
-```
-
-Plot 4:
+Summary statistics:
 ```{python}
 #| echo: false
 #| label: tbl-categorical-summary
 #| tbl-cap: "Frequency and injury proportions by predictor"
+
 
 variables = [
     "sex_of_driver",
@@ -260,6 +243,15 @@ for variable in variables:
 
 pd.concat(tables, ignore_index=True).round(2)
 ```
+There are some interesting things we can see from this table.
+
+Female drivers exhibited a substantially higher injury proportion than male drivers, suggesting that sex may be a useful predictor of driver injury.
+
+Interestingly, drivers whose sex was unknown exhibited a considerably lower injury proportion. This may reflect differences in data collection or reporting rather than genuine differences in injury risk.
+
+Wet road surfaces had a similar injury proportion to dry road surfaces. This is counterintuitive, however possible explanations exist, for example in worse weather, drivers may adjust their driving.
+
+Although several potentially useful predictor relationships were identified, substantial overlap remains between the outcome classes, suggesting that achieving strong classification performance may be challenging.
 
 ## Exploratory Data Analysis
 
@@ -272,10 +264,11 @@ If you include visualisations:
 
 It is entirely reasonable to conclude that little obvious separation exists. Absence of structure is still a meaningful result.
 
-Answer (TODO: Keep only essential plots):
-The correlation of the predictor variables 
+Answer:
+The correlation of the predictor variables.
 
-Plot 1:
+
+Categorical predictors plot:
 ```{python}
 #| echo: false
 #| label: fig-categorical-predictors
@@ -309,7 +302,9 @@ plt.tight_layout()
 plt.show()
 ```
 
-Plot 2:
+As we found earlier, sex of driver has the most noticable association with injury, and first point of impact and road type also have useful patterns. And road conditions don't have as much as an expected relationship.
+
+Speed limit illustration:
 ```{python}
 #| echo: false
 #| label: fig-speed-injury
@@ -335,56 +330,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-Plot 3:
-```{python}
-#| echo: false
-#| label: fig-hour-injury
-#| fig-cap: "Proportion of injured drivers by hour of day"
-
-hour = df.groupby("hour_of_day")["injured_numeric"].mean() * 100
-
-plt.figure(figsize=(8, 4))
-
-plt.plot(hour.index, hour.values, marker="o")
-
-plt.axhline(
-    baseline, color="grey", linestyle="--",
-    label="Overall injury proportion"
-)
-
-plt.xlabel("Hour of day")
-plt.ylabel("Drivers injured (%)")
-plt.xticks(range(0, 24, 2))
-plt.ylim(0, 100)
-plt.legend()
-plt.tight_layout()
-plt.show()
-```
-
-```{python}
-#| echo: false
-#| label: tbl-log-importance
-#| tbl-cap: "Decision tree feature importance"
-
-import joblib
-import pandas as pd
-
-path = "../../artefacts/supervised/cw/"
-
-tree = joblib.load(path + "tree_model.joblib")
-X_train = pd.read_csv(path + "x_train.csv")
-
-importance = pd.Series(
-    tree.feature_importances_,
-    index=X_train.columns
-).sort_values(ascending=False)
-
-importance.head(10).round(3).to_frame("Importance")
-```
-
-Plot 4 - eda
-![Relationship between speed limit, hour of day and driver injury](../../artefacts/supervised/cw/eda.jpg){#fig-original-eda width=75%}
-
+Whilst this graph shows that driving speed can provide useful predictive information, it is counterintuitive here that 70mph seems to have a lower driver injury percentage than 60mph. 
 
 ## Logistic Regression
 
@@ -600,17 +546,16 @@ Brief:
 
 Focus on realistic improvements rather than speculative claims.
 
-Answer (TODO : Write limitations):
+Answer:
 Limited predictors, we only chose some variables as predictors, but there were other variables that could be used in the model, such as - 'casualty_severity'
 the age of the driver, the light conditions, the weather conditions, and more. A full list can be found in the earlier Variable section.
 
-The class imbalance
+Both classifiers favour the majority class which leads to poor identification of uninjured drivers.
 
 An example of measurement error would be that vehicle speed may not be able to be accurately determined at the crash time.
 
-
 ## Conclusion
-
+Brief:
 Summarise your findings in three or four sentences.
 
 You should briefly state:
@@ -622,21 +567,16 @@ You should briefly state:
 
 Do not introduce any new results in the conclusion.
 
-"
-Which predictors seem most important?
-How well do the models perform?
-Do logistic regression and decision trees tell similar stories?
-Are there plausible explanations for the patterns?
-"
 
+Answer:
+I fitted three different classification models to investigate whether driver injury could be predicted in road traffic collisions involving an injured front-seat passenger.
 
+The classifiers (Logistic Regression, Partitioning Tree and Random Forest) demonstrated slight ability however it was only marginally better than majority-class baseline, which points towards the models not being particularly useful, however they were able to identify some influential variables like sex of driver.
 
+Adding new predictor variables and addressing the class imbalance would be a good basis for improving the model in future.
 
 ## Record of AI use (mandatory) MTHM503 supervised coursework
 
 | **Date** | **AI tool used** | **Purpose** | **Prompt** | **Section of work used for** |
 |:---|:---|:---|:---|:---|
 |    |    |    |    |    |
-
-
-Date: 10/12/2026, ChatGPT, Purpose : Adding a Random Forest Model Code
