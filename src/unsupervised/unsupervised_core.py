@@ -44,7 +44,7 @@ def run_kmeans(data, k):
     """
     # raise NotImplementedExercise
 
-    kmean = KMeans(k, random_state=42)
+    kmean = KMeans(k, random_state=42, n_init = 10)
     model = kmean.fit(data)
 
     return model

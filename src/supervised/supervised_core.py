@@ -8,6 +8,7 @@ from sklearn.discriminant_analysis import (
     LinearDiscriminantAnalysis, QuadraticDiscriminantAnalysis)
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
 
 from src.supervised.stubs import (
     stub_get_metrics_df, stub_generate_predictions, stub_compute_roc_data,
@@ -36,6 +37,8 @@ MODELS = {
     "qda": QuadraticDiscriminantAnalysis(priors=[0.5, 0.5]),
     "logistic": LogisticRegression(max_iter=1000, random_state=42),
     "tree": DecisionTreeClassifier(max_depth=5, random_state=42),
+    "forest": RandomForestClassifier(n_estimators=200, max_depth=5,
+                                     random_state=42, n_jobs=1)
 }
 
 

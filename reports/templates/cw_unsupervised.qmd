@@ -52,6 +52,10 @@ You may wish to write a short paragraph similar to:
 
 Do not describe code or implementation details here.
 
+This report... in
+
+This report investigates whetehr different types of neighbourhood can be identified amongst 381 Lower Layer Super Output Areas (LSOAs) in Hull and the East Riding of Yorkshire. 
+
 ## The data
 
 The data are derived from the 2021 UK Census and were extracted from a number of published census tables.
@@ -70,6 +74,8 @@ The analysis focuses on LSOAs located within:
 - East Riding of Yorkshire
 
 Each row in the analysis dataset corresponds to a single LSOA.
+
+The resulting dataset contains 381 unique LSOAs, described by seven numerical variables and two geographical identifiers and no missing values after the dataset was cleaned.
 
 ### Combining Census tables
 
@@ -132,6 +138,22 @@ Modifying the variable selection is part of the analytical task.
 
 If you choose to experiment with alternative variables, commit your changes regularly to GitHub and explain your decisions in the report.
 
+The variable selection within 01_load_data_cw.py was subsequently modified to use the proportion-based variables.
+
+Summary of the proportion based variables
+
+- p_unhealthy – proportion of residents reporting bad or very bad health
+- p_healthy – proportion of residents reporting good or very good health
+- p_disabled – proportion of residents reporting a disability
+- p_no_cars – proportion of households with no access to a car or van
+- p_unskilled – proportion of residents in lower supervisory, semi-routine or routine occupations
+- p_unestablished – proportion of residents who are students, have never worked, or are long-term unemployed
+- p_long_term_sick – proportion of the relevant population classified as economically inactive due to long-term sickness or disability
+
+These variables were selected in 01_load_data_cw.py for analysis.
+
+Proportionate variables are advantageous for analysis because they give better reflections of characteristics and reduce the influence over overall population size.
+
 ## Interpretation of the variables
 
 Before clustering, think carefully about what these variables represent.
@@ -147,6 +169,12 @@ This means that clusters based on counts may partly reflect neighbourhood size.
 Proportion variables may reduce this effect by describing the composition of an area rather than the total number of residents.
 
 You may discuss and explore these issues within your analysis.
+
+An important limitation of counts are that two neighbourhoods with similar demographics may appear dissimilar simply because their population sizes differ.
+
+On the other hand, two highly populated neighbourhoods can be grouped together, but they may have different socioeconomic characteristics.
+
+Standardisation may address differences in numerical scale but does not eliminate population size's influence. Therefore proportions can be a better representation of neighbourhood similarity by describing the prevalence of each characteristic rather than its total frequency.
 
 ## Exploratory data analysis
 
@@ -167,11 +195,34 @@ For example:
 
 Do not simply include plots without interpretation.
 
+(TODO - Need to rewrite 200 to 210, a bit.)
 Explain any interesting patterns you observe and why they might affect the clustering.
+
+Considerable differences in variability exist between the selected variables, even when expressed as proportions. For example, vehicle availability has a standard deviation of 15.6 percentage points, six times greater than that of unhealthy residents. Without standardisation, variables with greater variability may disproportionately influence the resulting clusters.
+
+Interestingly, there is a weak positive correlation between the counts of healthy and disabled residents (r = 0.20).
+
+Scatterplot analysis:
+In the scatterplot we can see strong correlations betweeen different neighbourhood variables, such as poor health, disability and long-term sickness. This suggests that health-related variables may have disproportionate influence over the clustering due to theri similarities. An interesting positive relationship can also be observed between households without vehicle access and long-term sickness, maybe reflecting a wider socio-economic deprivation.
+
+Several variables exhibit positively skewed distributions, most notable p_unestablished. 
+
+There is little evidence of clearly separated groups within the scatterplots, suggesting that neighbourhoods may exist in a spectrum of deprivation rather than forming naturally distinct clusters
+
+![Pearson correlation heatmap](../../artefacts/unsupervised/cw/correlation_heatmap.jpg)
+
+This heatmap shows strong relationships between health and socioeconomic characteristics.
+
+Good health has strong negative correlation with poor health and disability.
+
+More interestingly, the proportion of households without vehicle access is strongly positively correlated with long-term sickness (r = 0.83), this suggests that health inequalities and socio-economic deprivation may be closely associated.
+
 
 ## Hierarchical clustering
 
 Hierarchical clustering identifies groups of similar LSOAs without requiring the number of clusters to be specified in advance.
+
+The prevalence of strong correlations suggets several variables acpture similar underlying characteristics, which potentially gives certain aspects of deprivation a disproportionate influence over the clustering.
 
 You should:
 
@@ -180,6 +231,12 @@ You should:
 - briefly justify your choices
 - explain what the dendrogram represents
 
+The distance metric used for Hierarchical clustering was Euclidean distance and the linkage method was Ward linkage.
+
+I chose Euclidean distance to measure dissimilarity between LSOAs across the seven standardised variables.
+
+I chose ward linkage because it minimises the increase in within-cluster variation upon merges. This can help the formation of neighbourhood groups with similar characteristics.
+
 ### Dendrogram
 
 ![Hierarchical clustering](../../artefacts/unsupervised/cw/dendrogram.jpg)
@@ -187,6 +244,16 @@ You should:
 You should justify where you choose to cut the dendrogram and explain why that choice produces a useful clustering solution.
 
 There is no single correct answer.
+
+In the dendogram you can see that the left branch merges at around height 17, and the right branch at 23.
+
+I chose a cut height of 30 because it lies within the largest vertical gap in the dendrogram, which is between 23 and 52.5. 
+
+Cutting at this height produces two clusters as seen in the dendrogram. This choice of height captures the most prominent division between neighbourhoods.
+
+The large gap suggests that the neighbourhoods witihn each cluster are more similar to one another than to those in the other cluster.
+
+A lower cut height would produce more clusters and could be useful as a secondary analytical method.
 
 ## Visualising clusters using PCA
 
@@ -202,6 +269,12 @@ You should explain:
 
 Remember that PCA is a visualisation tool and does not determine the clusters itself.
 
+Principal Components Analysis reduces the dimensionality of a dataset by transforming the original variables into new uncorrelated components which retain as much variance as possibel.
+
+PCA allows the seven neighbourhood variables to be represented in two dimensions while retaining as much of the original variation as possible. This is useful for visually assessing cluster separation, similarities within clusters, overlapping observations and potential outliers.
+
+The clusters in this investigation seem well seperated, especially along the first prinicapl component. There is relatively little overlap. There is not much of a gap between the clusters though, i.e. the neighbourhoods could be a continuous spectrum
+
 ## K-Means clustering
 
 K-Means clustering requires the number of clusters to be specified in advance.
@@ -211,6 +284,10 @@ You should:
 - explain how you selected the number of clusters
 - comment on whether alternative values of k were considered
 - interpret the resulting clusters
+
+Changed K-Means from 4 to 2 based on the Hierarchical analysis performed previously - the dendrogram showed the presence of two groups of LSOAs.
+
+A value of k = 4 was considered and in the original pipeline, and it could also provide useful information on the clustering, however two clusters were sufficient to provide an interpretable representation of the main differences between neighbourhoods.
 
 ### Cluster centroids
 
@@ -225,6 +302,19 @@ Discuss:
 - whether some clusters appear more affluent or deprived
 - whether the clusters correspond to plausible neighbourhood types
 
+
+The most distinguishing variabilty is vehicle availability, accounting for around 25% percentage drop between cluster 0 to 1.
+
+However when we look at the standardised kmeans below we see that actually long-term sickness has the biggest difference between clusters. 
+
+![Summary of cluster centres](../../artefacts/unsupervised/cw/kmeans_1.jpg)
+
+Cluster 0 shows less healthy, more deprived neighbourhoods and this has higher proportions of poor health, disability, long-term sickness etc.
+
+Cluster 1 shows healthier, less deprived neighbourhoods. They have better general health, vehicle availablility, less disability.
+
+There are no unintuitive findings here, so the clusters correspond to plausible neighbourhood types. They are roughly in line with the earlier heatmap.
+
 ### PCA visualisation
 
 Use PCA to visualise the K-Means solution.
@@ -232,6 +322,13 @@ Use PCA to visualise the K-Means solution.
 ![First two dimensions of data from PCA with cluster memberships](../../artefacts/unsupervised/cw/kmeans_scatter.jpg)
 
 Comment on whether the clusters appear well separated and compare this with the hierarchical clustering solution.
+
+
+The K-Means PCA Visualisation, like the Hierarchical Clustering PCA plot, shows a clear seperation, although K-Means shows a clearer boundary.
+
+Both seperate neighbourhoods along the first principal component.
+
+More deprived clusters show a greater dispersion which is interesting, and could imply a diversity in characteristics of deprived neighbourhoods.
 
 ## Comparison and interpretation
 
@@ -245,6 +342,9 @@ You may consider:
 - whether differences between methods change your conclusions
 
 Remember that clustering is exploratory. Careful interpretation and justification are more important than finding a single "correct" answer.
+
+
+
 
 ## Limitations and extensions
 
@@ -268,6 +368,8 @@ Possible extensions include:
 
 You do not need to implement all of these extensions to achieve a high mark. However, you should demonstrate an ability to modify and extend the analysis pipeline where appropriate.
 
+(TODO)
+
 ## Conclusion
 
 Summarise your findings in three or four sentences.
@@ -286,3 +388,5 @@ Do not introduce new results in the conclusion.
 | Date | AI Tool | Purpose | Prompt | Link | Section |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 |      |      |      |      |      |      |
+
+Heatmap generation

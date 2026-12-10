@@ -180,6 +180,84 @@ You may consider:
 
 This coursework uses a mixture of categorical and numerical variables, so scatterplots may not always be the most informative choice.
 
+Plot 1:
+```{python}
+#| echo: false
+#| label: load-eda-data
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("../../artefacts/supervised/cw/data.csv")
+
+df["injured_numeric"] = (
+    df["driver_injured"].astype(str).str.lower()
+    .map({"true": 1, "false": 0, "1": 1, "0": 0})
+)
+
+assert df["injured_numeric"].notna().all(), "Unexpected outcome values"
+```
+
+Plot2:
+```{python}
+#| echo: false
+#| label: fig-class-distribution
+#| fig-cap: "Distribution of driver injury outcomes"
+
+counts = df["injured_numeric"].value_counts().sort_index()
+
+plt.figure(figsize=(5, 4))
+plt.bar(["Not injured", "Injured"], counts.values)
+plt.ylabel("Number of observations")
+plt.title("Distribution of outcome classes")
+plt.tight_layout()
+plt.show()
+```
+
+Plot 3
+```{python}
+#| echo: false
+#| label: tbl-numerical-summary
+#| tbl-cap: "Summary statistics by driver injury outcome"
+
+df.groupby("driver_injured")[
+    ["speed_limit", "hour_of_day"]
+].agg(["mean", "median", "std"]).round(2)
+```
+
+Plot 4:
+```{python}
+#| echo: false
+#| label: tbl-categorical-summary
+#| tbl-cap: "Frequency and injury proportions by predictor"
+
+variables = [
+    "sex_of_driver",
+    "first_point_of_impact",
+    "road_surface_conditions",
+    "road_type"
+]
+
+tables = []
+
+for variable in variables:
+
+    summary = df.groupby(variable).agg(
+        Observations=("injured_numeric", "count"),
+        Injured=("injured_numeric", "sum"),
+        Injury_Percentage=("injured_numeric", "mean")
+    ).reset_index()
+
+    summary["Injury_Percentage"] *= 100
+
+    summary = summary.rename(columns={variable: "Category"})
+    summary.insert(0, "Predictor", variable)
+
+    tables.append(summary)
+
+pd.concat(tables, ignore_index=True).round(2)
+```
+
 ## Exploratory Data Analysis
 
 If you include visualisations:
@@ -189,6 +267,123 @@ If you include visualisations:
 - discuss whether the classes appear easy or difficult to separate
 
 It is entirely reasonable to conclude that little obvious separation exists. Absence of structure is still a meaningful result.
+
+
+The correlation of the predictor variables 
+
+Plot 1:
+```{python}
+#| echo: false
+#| label: fig-categorical-predictors
+#| fig-cap: "Driver injury proportions across categorical predictors"
+
+fig, axes = plt.subplots(2, 2, figsize=(12, 9))
+
+variables = {
+    "sex_of_driver": "Sex of driver",
+    "first_point_of_impact": "First point of impact",
+    "road_surface_conditions": "Road surface conditions",
+    "road_type": "Road type"
+}
+
+baseline = df["injured_numeric"].mean() * 100
+
+for ax, (variable, title) in zip(axes.flat, variables.items()):
+
+    proportions = (
+        df.groupby(variable)["injured_numeric"]
+        .mean() * 100
+    ).sort_values()
+
+    ax.barh(proportions.index.astype(str), proportions.values)
+    ax.axvline(baseline, color="grey", linestyle="--")
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("Drivers injured (%)")
+    ax.set_title(title)
+
+plt.tight_layout()
+plt.show()
+```
+
+Plot 2:
+```{python}
+#| echo: false
+#| label: fig-speed-injury
+#| fig-cap: "Proportion of injured drivers by speed limit"
+
+speed = df.groupby("speed_limit")["injured_numeric"].mean() * 100
+
+plt.figure(figsize=(7, 4))
+
+plt.bar(speed.index, speed.values, width=6)
+
+plt.axhline(
+    baseline, color="grey", linestyle="--",
+    label="Overall injury proportion"
+)
+
+plt.xlabel("Speed limit (mph)")
+plt.ylabel("Drivers injured (%)")
+plt.xticks(speed.index)
+plt.ylim(0, 100)
+plt.legend()
+plt.tight_layout()
+plt.show()
+```
+
+Plot 3:
+```{python}
+#| echo: false
+#| label: fig-hour-injury
+#| fig-cap: "Proportion of injured drivers by hour of day"
+
+hour = df.groupby("hour_of_day")["injured_numeric"].mean() * 100
+
+plt.figure(figsize=(8, 4))
+
+plt.plot(hour.index, hour.values, marker="o")
+
+plt.axhline(
+    baseline, color="grey", linestyle="--",
+    label="Overall injury proportion"
+)
+
+plt.xlabel("Hour of day")
+plt.ylabel("Drivers injured (%)")
+plt.xticks(range(0, 24, 2))
+plt.ylim(0, 100)
+plt.legend()
+plt.tight_layout()
+plt.show()
+```
+
+```{python}
+#| echo: false
+#| label: tbl-log-importance
+#| tbl-cap: "Decision tree feature importance"
+
+import joblib
+import pandas as pd
+
+path = "../../artefacts/supervised/cw/"
+
+tree = joblib.load(path + "tree_model.joblib")
+X_train = pd.read_csv(path + "x_train.csv")
+
+importance = pd.Series(
+    tree.feature_importances_,
+    index=X_train.columns
+).sort_values(ascending=False)
+
+importance.head(10).round(3).to_frame("Importance")
+```
+
+Plot 4 - eda
+![Relationship between speed limit, hour of day and driver injury](../../artefacts/supervised/cw/eda.jpg){#fig-original-eda width=75%}
+
+### Extension: Added variables
+
+
 
 ## Logistic Regression
 
@@ -204,6 +399,40 @@ Focus on interpretation rather than mechanics.
 
 Avoid reproducing large blocks of model output. Instead, summarise the aspects of the model that are most relevant to understanding driver injury risk.
 
+Analysing results of the Logistic Classifier: 
+
+Driver sex appears to have a particularly strong association with injury. Female drivers had approximately 2.21 times the estimated odds of injury compared with male drivers, after accounting for the other predictors.
+
+First point of impact also appears relevant, with offside impacts associated with approximately 49% higher odds of injury than nearside impacts.
+
+Speed limit has a positive but comparatively modest estimated effect.
+
+Time of day and wet versus dry road conditions appear to have relatively little estimated effect.
+
+The driver sex was surprising and interesting, it is not clear why this relationship exists. One hypothesis could be due to the physiology of female drivers.
+
+The speed limit effect is plausible but understated compared to what I would have expected, would have expected a bigger impact.
+
+The lack of effect that road conditions have is counterintuitive, did not meet the intuition that wet roads would have a worse affect. However, drivers could adapt their behaviour due to worse road conditions, explaining this result.
+
+```{python}
+#| echo: false
+#| label: tbl-logistic-metrics
+#| tbl-cap: "Logistic regression metrics"
+
+pd.read_csv(
+    "../../artefacts/supervised/cw/logistic_metrics.csv"
+).round(3)
+```
+
+From these metrics, we can see that the logistic regression classifier achieved an overall accuracy of 63.1%, which represents only a small imporvement over the majority-class baseline of 61.3%.
+
+It is better at identifying injured drivers than uninjured drivers, achieving recalls of 94.0% for injured drivers and 14.3% for uninjured.
+
+The big difference in F1-scores, which combines precision and recall, as well as the balanced accuracy of 54.1% indicate that this model has a weak seperation between the classes.
+
+Consequently the classifiers predictive ability is limited and cannot reliably determine whether an individual driver was injured
+
 ## Partitioning Tree Classifier
 
 Fit a Partitioning Tree classifier and compare its behaviour with the Logistic Regression model.
@@ -217,10 +446,72 @@ Possible points to discuss include:
 
 You do not need to declare an overall winner, but you should justify any conclusions you draw.
 
+```{python}
+#| echo: false
+#| label: tbl-tree-importance
+#| tbl-cap: "Decision tree feature importance"
+
+import joblib
+import pandas as pd
+
+path = "../../artefacts/supervised/cw/"
+
+tree = joblib.load(path + "tree_model.joblib")
+X_train = pd.read_csv(path + "x_train.csv")
+
+importance = pd.Series(
+    tree.feature_importances_,
+    index=X_train.columns
+).sort_values(ascending=False)
+
+importance.head(10).round(3).to_frame("Importance")
+```
+
+```{python}
+#| echo: false
+#| label: tbl-tree-metrics
+#| tbl-cap: "Partitioning tree regression metrics"
+
+pd.read_csv(
+    "../../artefacts/supervised/cw/tree_metrics.csv"
+).round(3)
+```
+Driver sex is still the most influential predictor in the partitioning tree, which was also the case in the logistic regression model. This could mean that both models are identifying underlying relationships within the data. 
+
+This model has an accuracy of 62.80%, which is marginally worse than the logistic regression model (63.15%) and marginally better than the majority-class baseline (61.3%).
+
+It has a lower balanced accuraccy than the logistic, while it correclty classifies almost all the Injured drivers 98.98%, it predicts only 5.53% of uninjured drivers. Comapre this to the logistic which predicted 93.99% of Injured and 14.29% of Uninjured.
+
+Neither of these classifiers are particularly skilled. This leads me to my extension where I have fitted a Random Forest Model.
+
+## Extension - Random Forest Model
+
+```{python}
+#| echo: false
+#| label: tbl-forest-metrics
+#| tbl-cap: "Random forest classification metrics"
+
+import pandas as pd
+
+pd.read_csv(
+    "../../artefacts/supervised/cw/forest_metrics.csv",
+    index_col=0
+).round(3)
+```
+
+The Random Forest Model provided similar findings to the other Classification models. It was not a particularly accurate predictor.
+
+This could suggest the limitation is within the variables rather than the Models.
+
+This leads me to the next analysis.
+
+### Extension - Additional Variable Analysis
+
+
+
 ## Model evaluation (ROC and AUC)
 
 Evaluate both classifiers using ROC curves and AUC.
-
 
 ```{python}
 #| echo: false
@@ -262,6 +553,29 @@ From this, while we can say that both models are an improvement over random gues
 
 Modest predictive performance is entirely plausible. Avoid overstating conclusions.
 
+ROC curves represent the true positive rate against the false positive rate on an x-y axis. A curve is plotted and said to be a better classifier if it trends towards the top-left corner.
+
+A diagonal y=x line represents a totally random classifier, its AUC (Area Under Curve) is 0.5, and a perfect classifier would have AUC = 1.0.
+
+To 3dp, the AUC we found for the Logistic Regression Classifier was 0.628.
+
+The AUC we found for the Partitioning Tree Classifier was 0.609.
+
+For the Random Forest classifier I fitted I got an AUC of 0.634.
+
+In terms of performances of each model, the Random Forest is marginally better than the Logistic Regression classifier, which itself is marginally better than the partitioning tree classifier.
+
+However, none of these models perform particularly strongly. An AUC above 0.8 is where we would expect to find a strong classifier model's AUC value.
+
+We can't be for sure without statitiscal hypothesis testing, but the AUC's of these models indicate that they are not *meaningfully* better than random guessing.
+
+Class imbalance complicates interpretations of classification accuracy. A naive classifier that always predicts injury would achieve an accuracy of 61.3%, meaning that accuracy can be misleading when classes are imbalanced. 
+
+All three classifiers exhibit a strong tendency towards predicting injury, resulting in disproportionately low recall for uninjured drivers. 
+
+
+No classifier dominates the other, none have particularly strong values.
+
 ## Limitations and extensions
 
 Briefly discuss the limitations of the analysis.
@@ -284,6 +598,14 @@ Briefly discuss the limitations of the analysis.
 
 Focus on realistic improvements rather than speculative claims.
 
+Limited predictors, we only chose some variables as predictors, but there were other variables that could be used in the model, such as - 'casualty_severity'
+the age of the driver, the light conditions, the weather conditions, and more. A full list can be found in the earlier Variable section.
+
+The class imbalance
+
+An example of measurement error would be that vehicle speed may not be able to be accurately determined at the crash time.
+
+
 ## Conclusion
 
 Summarise your findings in three or four sentences.
@@ -297,8 +619,21 @@ You should briefly state:
 
 Do not introduce any new results in the conclusion.
 
+"
+Which predictors seem most important?
+How well do the models perform?
+Do logistic regression and decision trees tell similar stories?
+Are there plausible explanations for the patterns?
+"
+
+
+
+
 ## Record of AI use (mandatory) MTHM503 supervised coursework
 
 | **Date** | **AI tool used** | **Purpose** | **Prompt** | **Section of work used for** |
 |:---|:---|:---|:---|:---|
 |    |    |    |    |    |
+
+
+Date: 10/12/2026, ChatGPT, Purpose : Adding a Random Forest Model Code

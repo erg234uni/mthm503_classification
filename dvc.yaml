@@ -32,7 +32,7 @@ stages:
       --input-csv artefacts/unsupervised/${mode}/data.csv
       --out-dir artefacts/unsupervised/${mode}
       --height 30
-      --k 4
+      --k 2
     deps:
       - artefacts/unsupervised/${mode}/data.csv
       - scripts/unsupervised/03_cluster.py
@@ -76,7 +76,7 @@ stages:
       --input-csv artefacts/supervised/${mode}/data.csv
       --target-var ${active.supervised_target_variable}
       --plot-out "artefacts/supervised/${mode}/eda.jpg"
-      --title "TO BE ADDED"
+      --title "EDA - Predictor Variables Correlation Plot"
     deps:
       - artefacts/supervised/${mode}/data.csv
     outs:
@@ -198,6 +198,55 @@ stages:
     outs:
       - artefacts/supervised/${mode}/tree_metrics.csv
       - artefacts/supervised/${mode}/tree_roc.jpg
+      
+  supervised_train_forest:
+    cmd: >
+      python scripts/supervised/04_classify.py train
+      --x-train artefacts/supervised/${mode}/x_train.csv
+      --y-train artefacts/supervised/${mode}/y_train.csv
+      --model-type forest
+      --model-out artefacts/supervised/${mode}/forest_model.joblib
+    deps:
+      - artefacts/supervised/${mode}/x_train.csv
+      - artefacts/supervised/${mode}/y_train.csv
+      - scripts/supervised/04_classify.py
+      - src/supervised/supervised_core.py
+    outs:
+      - artefacts/supervised/${mode}/forest_model.joblib
+
+  supervised_predict_forest:
+    cmd: >
+      python scripts/supervised/04_classify.py predict
+      --x-test artefacts/supervised/${mode}/x_test.csv
+      --model-in artefacts/supervised/${mode}/forest_model.joblib
+      --pred-out artefacts/supervised/${mode}/forest_y_pred.csv
+      --prob-out artefacts/supervised/${mode}/forest_y_pred_prob.csv
+    deps:
+      - artefacts/supervised/${mode}/x_test.csv
+      - artefacts/supervised/${mode}/forest_model.joblib
+      - scripts/supervised/04_classify.py
+      - src/supervised/supervised_core.py
+    outs:
+      - artefacts/supervised/${mode}/forest_y_pred.csv
+      - artefacts/supervised/${mode}/forest_y_pred_prob.csv
+
+  supervised_evaluate_forest:
+    cmd: >
+      python scripts/supervised/05_evaluate.py
+      --y-test-csv artefacts/supervised/${mode}/y_test.csv
+      --classifier-pred-csv artefacts/supervised/${mode}/forest_y_pred.csv
+      --classifier-prob-csv artefacts/supervised/${mode}/forest_y_pred_prob.csv
+      --classifier-metrics-out artefacts/supervised/${mode}/forest_metrics.csv
+      --roc-plot-out artefacts/supervised/${mode}/forest_roc.jpg
+    deps:
+      - artefacts/supervised/${mode}/y_test.csv
+      - artefacts/supervised/${mode}/forest_y_pred.csv
+      - artefacts/supervised/${mode}/forest_y_pred_prob.csv
+      - scripts/supervised/05_evaluate.py
+      - src/supervised/supervised_core.py
+    outs:
+      - artefacts/supervised/${mode}/forest_metrics.csv
+      - artefacts/supervised/${mode}/forest_roc.jpg
 
   supervised_report:
     cmd: >
@@ -210,5 +259,7 @@ stages:
       - artefacts/supervised/${mode}/tree_metrics.csv
       - artefacts/supervised/${mode}/logistic_roc.jpg
       - artefacts/supervised/${mode}/tree_roc.jpg
+      - artefacts/supervised/${mode}/forest_metrics.csv
+      - artefacts/supervised/${mode}/forest_roc.jpg
     outs:
       - reports/${mode}_supervised.html
