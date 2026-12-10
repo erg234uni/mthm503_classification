@@ -34,10 +34,11 @@ def check_exists(path):
     return True
 ```
 
+Note: I was not sure whether or not to remove the pre-written text in each section, so I have labelled it as 'Brief:', and the parts I have written as 'Answer:'.
 
 ## Overview
 
-This report investigates whether it is possible to predict whether a driver was injured in a road traffic collision when an injured front-seat passenger was also present. The analysis uses classification models fitted to road collision data derived from the [UK STATS19](https://www.gov.uk/government/statistical-data-sets/road-safety-open-data) database.
+Brief: This report investigates whether it is possible to predict whether a driver was injured in a road traffic collision when an injured front-seat passenger was also present. The analysis uses classification models fitted to road collision data derived from the [UK STATS19](https://www.gov.uk/government/statistical-data-sets/road-safety-open-data) database.
 
 In this section, briefly describe:
 
@@ -52,13 +53,13 @@ You may wish to write a short paragraph similar to:
 
 Do not describe implementation details, code, software, or the modelling pipeline in this section.
 
-Two classifier models are fitted, a logistic regression model and a partitioning tree model.
+Answer: Two classifier models are fitted, a logistic regression model and a partitioning tree model.
 
 The purpose is to investigate whether collision, driver and road characteristics can distinguish between injured and uninjured groups.
 
 ## The data
 
-Describe the dataset used in your analysis.
+Brief: Describe the dataset used in your analysis.
 
 The analysis is based on data from the UK STATS19 road safety statistics collection. The modelling dataset was created by combining information from multiple STATS19 tables describing:
 
@@ -76,7 +77,7 @@ Each row in the final dataset represents a single driver involved in a qualifyin
 
 ## Variables
 
-The coursework pipeline initially selects a small set of variables for analysis. At the time of writing these are:
+Brief: The coursework pipeline initially selects a small set of variables for analysis. At the time of writing these are:
 
 - `driver_injured` (outcome variable)
 - `sex_of_driver`
@@ -94,7 +95,7 @@ The default variable selection is controlled by the `COLUMNS_TO_KEEP` list in:
 
 You are encouraged to experiment with alternative predictor variables if you believe they may improve model performance or provide additional insight. If you modify the variable selection, make regular commits to GitHub so that your work is version controlled and changes can be tracked.
 
-Here are the variables that were not chosen:
+Answer: Here are the variables that were not chosen:
 
  - 'casualty_severity'
  - 'age_of_driver'
@@ -107,7 +108,7 @@ Here are the variables that were not chosen:
 
 ## Data preparation
 
-Briefly describe any data preparation performed prior to modelling. This may include:
+Brief: Briefly describe any data preparation performed prior to modelling. This may include:
 
 - handling missing values
 - excluding unknown or invalid values
@@ -116,7 +117,7 @@ Briefly describe any data preparation performed prior to modelling. This may inc
 
 You may also include summary statistics or tables that help describe the data.
 
-In the function 01_load_data_cw.py, data is being loaded from the duckdb database, cleaned and written into a csv. The data is cleaned in the following steps:
+Answer: In the function 01_load_data_cw.py, data is being loaded from the duckdb database, cleaned and written into a csv. The data is cleaned in the following steps:
 
     - 1) Data is filtered to only look at columns we are interested in for our model. These columns are defined at the top of the program in 'COLUMNS_TO_KEEP'. Filtering can improve data pipeline efficiency, as filtering out unnecessary columns can reduce the size of databases being used in analysis.
 
@@ -132,10 +133,9 @@ In the function 01_load_data_cw.py, data is being loaded from the duckdb databas
 
 
 
-
 ## Class balance (important)
 
-Describe the distribution of the outcome variable.
+Brief: Describe the distribution of the outcome variable.
 
 You should explicitly identify:
 
@@ -153,6 +153,8 @@ In particular, discuss:
 
 You do not need to correct class imbalance unless you choose to, but you should acknowledge its presence and discuss its implications.
 
+Answer:
+
 The dataset is slighly imbalanced, the Injured group makes up 4,158 records (62.13%) of the dataset, and the Uninjured group makes up 2,534 (37.87%). This means the Injured group is the majority class and the Uninjured group is the minority class.
 
 This means that a classifier that always predicts the driver was injured would get an accuracy of 62.13T across the full dataset, even if it had no ability to distinguish injured and uninjured drivers.
@@ -167,7 +169,7 @@ AUC, area under curve, summarises ROC. AUC = 0.5 indicates no discriminatory abi
 
 ## Exploratory analysis
 
-Carry out a small amount of exploratory analysis to understand the structure of the data.
+Brief: Carry out a small amount of exploratory analysis to understand the structure of the data.
 
 The aim of this section is to identify potentially useful patterns rather than to produce a large collection of plots.
 
@@ -180,6 +182,7 @@ You may consider:
 
 This coursework uses a mixture of categorical and numerical variables, so scatterplots may not always be the most informative choice.
 
+Answer (TODO: Keep only essential plots): 
 Plot 1:
 ```{python}
 #| echo: false
@@ -260,6 +263,7 @@ pd.concat(tables, ignore_index=True).round(2)
 
 ## Exploratory Data Analysis
 
+Brief:
 If you include visualisations:
 
 - explain what is being shown
@@ -268,7 +272,7 @@ If you include visualisations:
 
 It is entirely reasonable to conclude that little obvious separation exists. Absence of structure is still a meaningful result.
 
-
+Answer (TODO: Keep only essential plots):
 The correlation of the predictor variables 
 
 Plot 1:
@@ -381,13 +385,10 @@ importance.head(10).round(3).to_frame("Importance")
 Plot 4 - eda
 ![Relationship between speed limit, hour of day and driver injury](../../artefacts/supervised/cw/eda.jpg){#fig-original-eda width=75%}
 
-### Extension: Added variables
-
-
 
 ## Logistic Regression
 
-Fit a Logistic Regression classifier and discuss the results.
+Brief: Fit a Logistic Regression classifier and discuss the results.
 
 You should comment on:
 
@@ -399,6 +400,7 @@ Focus on interpretation rather than mechanics.
 
 Avoid reproducing large blocks of model output. Instead, summarise the aspects of the model that are most relevant to understanding driver injury risk.
 
+Answer:
 Analysing results of the Logistic Classifier: 
 
 Driver sex appears to have a particularly strong association with injury. Female drivers had approximately 2.21 times the estimated odds of injury compared with male drivers, after accounting for the other predictors.
@@ -435,6 +437,7 @@ Consequently the classifiers predictive ability is limited and cannot reliably d
 
 ## Partitioning Tree Classifier
 
+Brief:
 Fit a Partitioning Tree classifier and compare its behaviour with the Logistic Regression model.
 
 Possible points to discuss include:
@@ -446,6 +449,7 @@ Possible points to discuss include:
 
 You do not need to declare an overall winner, but you should justify any conclusions you draw.
 
+Answer:
 ```{python}
 #| echo: false
 #| label: tbl-tree-importance
@@ -501,16 +505,13 @@ pd.read_csv(
 
 The Random Forest Model provided similar findings to the other Classification models. It was not a particularly accurate predictor.
 
-This could suggest the limitation is within the variables rather than the Models.
+This could suggest the limitation is within the variables or dataset rather than the Models.
 
-This leads me to the next analysis.
-
-### Extension - Additional Variable Analysis
-
-
+Adding another column as a predictor such as 'casualty_severity', could provide different metrics and lead to a better model.
 
 ## Model evaluation (ROC and AUC)
 
+Brief:
 Evaluate both classifiers using ROC curves and AUC.
 
 ```{python}
@@ -533,9 +534,9 @@ if(check_exists(report)):
 ```
 
 
-
 ![ROC Curve Comparison](../../artefacts/supervised/cw/tree_roc.jpg)
 
+Answer:
 The AUC for Logistic regression if 0.63, and the AUC for the Partitioning tree is 0.61. AUC for an unskilled classifier would be 0.5. 
 
 From this, while we can say that both models are an improvement over random guessing, neither demonstrates a strong discriminatory ability.
@@ -543,6 +544,7 @@ From this, while we can say that both models are an improvement over random gues
 
 
 ## Discuss:
+Brief:
 
 - what an ROC curve represents
 - the reported AUC values
@@ -553,6 +555,7 @@ From this, while we can say that both models are an improvement over random gues
 
 Modest predictive performance is entirely plausible. Avoid overstating conclusions.
 
+Answer:
 ROC curves represent the true positive rate against the false positive rate on an x-y axis. A curve is plotted and said to be a better classifier if it trends towards the top-left corner.
 
 A diagonal y=x line represents a totally random classifier, its AUC (Area Under Curve) is 0.5, and a perfect classifier would have AUC = 1.0.
@@ -573,7 +576,6 @@ Class imbalance complicates interpretations of classification accuracy. A naive 
 
 All three classifiers exhibit a strong tendency towards predicting injury, resulting in disproportionately low recall for uninjured drivers. 
 
-
 No classifier dominates the other, none have particularly strong values.
 
 ## Limitations and extensions
@@ -581,7 +583,7 @@ No classifier dominates the other, none have particularly strong values.
 Briefly discuss the limitations of the analysis.
 
 ### Possible limitations include:
-
+Brief:
 - a limited number of predictor variables
 - class imbalance
 - measurement error in collision data
@@ -598,6 +600,7 @@ Briefly discuss the limitations of the analysis.
 
 Focus on realistic improvements rather than speculative claims.
 
+Answer (TODO : Write limitations):
 Limited predictors, we only chose some variables as predictors, but there were other variables that could be used in the model, such as - 'casualty_severity'
 the age of the driver, the light conditions, the weather conditions, and more. A full list can be found in the earlier Variable section.
 
