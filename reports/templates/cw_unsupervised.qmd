@@ -418,3 +418,4 @@ Including a wider range of Census variables and investigating the geographical l
 | Date | AI Tool | Purpose | Prompt | Link | Section |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 |      |      |      |      |      |      |
+| 10/12/2026 | ChatGPT | Heatmap Plot | Unfortunately, I used the free ChatGPT and no longer have access to the prompt | 

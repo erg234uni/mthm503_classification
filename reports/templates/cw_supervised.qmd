@@ -580,3 +580,4 @@ Adding new predictor variables and addressing the class imbalance would be a goo
 | **Date** | **AI tool used** | **Purpose** | **Prompt** | **Section of work used for** |
 |:---|:---|:---|:---|:---|
 |    |    |    |    |    |
+| 10/12/2026 | ChatGPT | Random Forest Extension | Unfortunately, I used the free version of ChatGPT and have lost the prompt. But I asked it about how to implement the sciKitLearn Random Forest Classifier, and what changes to a dvc.yml pipeline I would need to make to ensure the pipeline still works |
